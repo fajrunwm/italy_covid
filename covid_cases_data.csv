@@ -1,0 +1,106 @@
+"COUNTRY","NUTS2","NUTS3","CODE","CODE_NUTS2","CODE_NUTS3","POPULATION","COVID19_CCONF","UNEMPLOYMENT","POPULATION_num","COVID19_CCONF_num","ExpectedNum","Expected"
+"Italy","Piemonte","Torino","IT","ITC1","ITC11",2270673,16452,31.9,2270673,16452,9907,9907
+"Italy","Piemonte","Vercelli","IT","ITC1","ITC12",171956,1555,32.7,171956,1555,750,750
+"Italy","Piemonte","Biella","IT","ITC1","ITC13",176760,1076,28.7,176760,1076,771,771
+"Italy","Piemonte","Verbano-Cusio-Ossola","IT","ITC1","ITC14",159252,1182,31.4,159252,1182,695,695
+"Italy","Piemonte","Novara","IT","ITC1","ITC15",370091,3007,29.8,370091,3007,1615,1615
+"Italy","Piemonte","Cuneo","IT","ITC1","ITC16",589495,3104,26.8,589495,3104,2572,2572
+"Italy","Piemonte","Asti","IT","ITC1","ITC17",215962,1919,28,215962,1919,942,942
+"Italy","Piemonte","Alessandria","IT","ITC1","ITC18",423914,4172,32.9,423914,4172,1850,1850
+"Italy","Valle d'Aosta/Vallée d'Aoste","Valle d'Aosta/Vallée d'Aoste","IT","ITC2","ITC20",126150,1235,27.6,126150,1235,550,550
+"Italy","Liguria","Imperia","IT","ITC3","ITC31",214365,1576,37.1,214365,1576,935,935
+"Italy","Liguria","Savona","IT","ITC3","ITC32",277652,1791,33,277652,1791,1211,1211
+"Italy","Liguria","Genova","IT","ITC3","ITC33",844365,5928,32,844365,5928,3684,3684
+"Italy","Liguria","La Spezia","IT","ITC3","ITC34",219997,1087,31.9,219997,1087,960,960
+"Italy","Lombardia","Varese","IT","ITC4","ITC41",892537,4181,29.4,892537,4181,3894,3894
+"Italy","Lombardia","Como","IT","ITC4","ITC42",600105,4365,29.3,600105,4365,2618,2618
+"Italy","Lombardia","Lecco","IT","ITC4","ITC43",340132,2983,26,340132,2983,1484,1484
+"Italy","Lombardia","Sondrio","IT","ITC4","ITC44",181752,1634,30.3,181752,1634,793,793
+"Italy","Lombardia","Bergamo","IT","ITC4","ITC46",1113766,15380,29.4,1113766,15380,4860,4860
+"Italy","Lombardia","Brescia","IT","ITC4","ITC47",1264815,16492,28.6,1264815,16492,5519,5519
+"Italy","Lombardia","Pavia","IT","ITC4","ITC48",546259,5765,30.4,546259,5765,2383,2383
+"Italy","Lombardia","Lodi","IT","ITC4","ITC49",230420,3699,29.7,230420,3699,1005,1005
+"Italy","Lombardia","Cremona","IT","ITC4","ITC4A",358839,6811,32.7,358839,6811,1566,1566
+"Italy","Lombardia","Mantova","IT","ITC4","ITC4B",412208,3984,29.3,412208,3984,1799,1799
+"Italy","Lombardia","Milano","IT","ITC4","ITC4C",3248622,26293,26.2,3248622,26293,14174,14174
+"Italy","Lombardia","Monza e della Brianza","IT","ITC4","ITC4D",874735,6149,26.4,874735,6149,3817,3817
+"Italy","Abruzzo","L'Aquila","IT","ITF1","ITF11",300332,422,37.5,300332,422,1310,1310
+"Italy","Abruzzo","Teramo","IT","ITF1","ITF12",308197,711,36.9,308197,711,1345,1345
+"Italy","Abruzzo","Pescara","IT","ITF1","ITF13",319169,1694,37.8,319169,1694,1393,1393
+"Italy","Abruzzo","Chieti","IT","ITF1","ITF14",386980,914,40.6,386980,914,1688,1688
+"Italy","Molise","Isernia","IT","ITF2","ITF21",85154,77,39,85154,77,372,372
+"Italy","Molise","Campobasso","IT","ITF2","ITF22",223083,428,44,223083,428,973,973
+"Italy","Campania","Caserta","IT","ITF3","ITF31",924976,992,57.3,924976,992,4036,4036
+"Italy","Campania","Benevento","IT","ITF3","ITF32",279441,236,54.8,279441,236,1219,1219
+"Italy","Campania","Napoli","IT","ITF3","ITF33",3104533,4174,58.6,3104533,4174,13546,13546
+"Italy","Campania","Avellino","IT","ITF3","ITF34",421481,616,44.9,421481,616,1839,1839
+"Italy","Campania","Salerno","IT","ITF3","ITF35",1102643,1023,49.6,1102643,1023,4811,4811
+"Italy","Puglia","Taranto","IT","ITF4","ITF43",580069,313,50.9,580069,313,2531,2531
+"Italy","Puglia","Brindisi","IT","ITF4","ITF44",394827,706,49.6,394827,706,1723,1723
+"Italy","Puglia","Lecce","IT","ITF4","ITF45",799064,670,52.8,799064,670,3486,3486
+"Italy","Puglia","Foggia","IT","ITF4","ITF46",625113,1377,57.4,625113,1377,2727,2727
+"Italy","Puglia","Bari","IT","ITF4","ITF47",1258868,1890,43.2,1258868,1890,5493,5493
+"Italy","Puglia","Barletta-Andria-Trani","IT","ITF4","ITF48",391416,442,53.9,391416,442,1708,1708
+"Italy","Basilicata","Potenza","IT","ITF5","ITF51",367904,204,45.8,367904,204,1605,1605
+"Italy","Basilicata","Matera","IT","ITF5","ITF52",198900,229,44.7,198900,229,868,868
+"Italy","Calabria","Cosenza","IT","ITF6","ITF61",708763,526,54,708763,526,3092,3092
+"Italy","Calabria","Crotone","IT","ITF6","ITF62",175186,133,64.4,175186,133,764,764
+"Italy","Calabria","Catanzaro","IT","ITF6","ITF63",360866,227,50.4,360866,227,1575,1575
+"Italy","Calabria","Vibo Valentia","IT","ITF6","ITF64",160885,96,60,160885,96,702,702
+"Italy","Calabria","Reggio di Calabria","IT","ITF6","ITF65",551132,388,57.3,551132,388,2405,2405
+"Italy","Sicilia","Trapani","IT","ITG1","ITG11",432335,161,54.2,432335,161,1886,1886
+"Italy","Sicilia","Palermo","IT","ITG1","ITG12",1259133,718,56.9,1259133,718,5494,5494
+"Italy","Sicilia","Messina","IT","ITG1","ITG13",630173,594,55.2,630173,594,2750,2750
+"Italy","Sicilia","Agrigento","IT","ITG1","ITG14",437472,212,56.3,437472,212,1909,1909
+"Italy","Sicilia","Caltanissetta","IT","ITG1","ITG15",265502,228,58.8,265502,228,1158,1158
+"Italy","Sicilia","Enna","IT","ITG1","ITG16",165794,472,54.4,165794,472,723,723
+"Italy","Sicilia","Catania","IT","ITG1","ITG17",1110584,1092,57,1110584,1092,4846,4846
+"Italy","Sicilia","Ragusa","IT","ITG1","ITG18",322021,383,43.6,322021,383,1405,1405
+"Italy","Sicilia","Siracusa","IT","ITG1","ITG19",400816,432,56.2,400816,432,1749,1749
+"Italy","Sardegna","Sassari","IT","ITG2","ITG2D",493117,1353,46.4,493117,1353,2152,2152
+"Italy","Sardegna","Nuoro","IT","ITG2","ITG2E",210302,145,47,210302,145,918,918
+"Italy","Sardegna","Cagliari","IT","ITG2","ITG2F",433060,401,38.8,433060,401,1890,1890
+"Italy","Sardegna","Oristano","IT","ITG2","ITG2G",159226,66,43.9,159226,66,695,695
+"Italy","Provincia Autonoma di Trento","Trento","IT","ITH2","ITH20",541568,5096,27.3,541568,5096,2363,2363
+"Italy","Veneto","Verona","IT","ITH3","ITH31",925247,5602,26.7,925247,5602,4037,4037
+"Italy","Veneto","Vicenza","IT","ITH3","ITH32",864094,3192,30.6,864094,3192,3770,3770
+"Italy","Veneto","Belluno","IT","ITH3","ITH33",204916,1267,26.8,204916,1267,894,894
+"Italy","Veneto","Treviso","IT","ITH3","ITH34",889858,3939,28.1,889858,3939,3883,3883
+"Italy","Veneto","Venezia","IT","ITH3","ITH35",854942,3253,28.7,854942,3253,3730,3730
+"Italy","Veneto","Padova","IT","ITH3","ITH36",938833,4723,30.6,938833,4723,4096,4096
+"Italy","Veneto","Rovigo","IT","ITH3","ITH37",235899,534,33.8,235899,534,1029,1029
+"Italy","Friuli-Venezia Giulia","Pordenone","IT","ITH4","ITH41",312720,829,26.9,312720,829,1364,1364
+"Italy","Friuli-Venezia Giulia","Udine","IT","ITH4","ITH42",529509,1190,29.2,529509,1190,2310,2310
+"Italy","Friuli-Venezia Giulia","Gorizia","IT","ITH4","ITH43",139614,261,31.5,139614,261,609,609
+"Italy","Friuli-Venezia Giulia","Trieste","IT","ITH4","ITH44",235090,1478,24.8,235090,1478,1026,1026
+"Italy","Emilia-Romagna","Piacenza","IT","ITH5","ITH51",287368,4675,25.9,287368,4675,1254,1254
+"Italy","Emilia-Romagna","Parma","IT","ITH5","ITH52",451775,3946,28.1,451775,3946,1971,1971
+"Italy","Emilia-Romagna","Reggio nell'Emilia","IT","ITH5","ITH53",533687,5314,26.3,533687,5314,2329,2329
+"Italy","Emilia-Romagna","Modena","IT","ITH5","ITH54",703774,4334,26.8,703774,4334,3071,3071
+"Italy","Emilia-Romagna","Bologna","IT","ITH5","ITH55",1014264,6067,23.4,1014264,6067,4425,4425
+"Italy","Emilia-Romagna","Ferrara","IT","ITH5","ITH56",347050,1244,26.1,347050,1244,1514,1514
+"Italy","Emilia-Romagna","Ravenna","IT","ITH5","ITH57",392100,1418,27.3,392100,1418,1711,1711
+"Italy","Emilia-Romagna","Forlì-Cesena","IT","ITH5","ITH58",395031,2059,24.7,395031,2059,1724,1724
+"Italy","Emilia-Romagna","Rimini","IT","ITH5","ITH59",338246,2363,31.5,338246,2363,1476,1476
+"Italy","Toscana","Massa-Carrara","IT","ITI1","ITI11",195914,1228,30.1,195914,1228,855,855
+"Italy","Toscana","Lucca","IT","ITI1","ITI12",389741,1536,33.5,389741,1536,1701,1701
+"Italy","Toscana","Pistoia","IT","ITI1","ITI13",292503,825,33.5,292503,825,1276,1276
+"Italy","Toscana","Firenze","IT","ITI1","ITI14",1014773,3673,25.7,1014773,3673,4428,4428
+"Italy","Toscana","Prato","IT","ITI1","ITI15",257250,623,26.9,257250,623,1122,1122
+"Italy","Toscana","Livorno","IT","ITI1","ITI16",336388,557,33.2,336388,557,1468,1468
+"Italy","Toscana","Pisa","IT","ITI1","ITI17",421104,1066,28.1,421104,1066,1837,1837
+"Italy","Toscana","Arezzo","IT","ITI1","ITI18",343723,842,28.3,343723,842,1500,1500
+"Italy","Toscana","Siena","IT","ITI1","ITI19",268400,509,26.7,268400,509,1171,1171
+"Italy","Toscana","Grosseto","IT","ITI1","ITI1A",222231,485,30.1,222231,485,970,970
+"Italy","Umbria","Perugia","IT","ITI2","ITI21",657805,1220,30,657805,1220,2870,2870
+"Italy","Umbria","Terni","IT","ITI2","ITI22",226699,475,36.4,226699,475,989,989
+"Italy","Marche","Pesaro e Urbino","IT","ITI3","ITI31",360585,2943,28.4,360585,2943,1573,1573
+"Italy","Marche","Ancona","IT","ITI3","ITI32",472869,1937,31.2,472869,1937,2063,2063
+"Italy","Marche","Macerata","IT","ITI3","ITI33",315779,1216,30.2,315779,1216,1378,1378
+"Italy","Marche","Ascoli Piceno","IT","ITI3","ITI34",208315,355,36,208315,355,909,909
+"Italy","Marche","Fermo","IT","ITI3","ITI35",174459,522,32,174459,522,761,761
+"Italy","Lazio","Viterbo","IT","ITI4","ITI41",318483,532,40.1,318483,532,1390,1390
+"Italy","Lazio","Rieti","IT","ITI4","ITI42",156481,465,37.4,156481,465,683,683
+"Italy","Lazio","Roma","IT","ITI4","ITI43",4365376,8390,32.9,4365376,8390,19047,19047
+"Italy","Lazio","Latina","IT","ITI4","ITI44",577044,838,41.6,577044,838,2518,2518
+"Italy","Lazio","Frosinone","IT","ITI4","ITI45",490526,787,45.7,490526,787,2140,2140

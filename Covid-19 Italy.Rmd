@@ -1,0 +1,319 @@
+#1 Data preparation in RStudio
+##1.1 Installing and loading packages
+```{r}
+# Install these essential packages if necessary
+#install.packages("geostan")
+#install.packages("SpatialEpi")
+#install.packages("tidybayes")
+```
+
+```{r}
+# Load the packages 
+library("sf")
+library("tmap")
+library("spdep")
+library("rstan")
+library("geostan")
+library("SpatialEpi")
+library("tidybayes")
+library("tidyverse")
+library("dplyr")
+```
+
+```{r}
+# run to use the multiple cores  for parallel processing when Stan is being implemented
+options(mc.cores = parallel::detectCores())
+rstan_options(auto_write = TRUE)
+```
+
+##1.2 Loading dataset
+```{r}
+# load Italy provincial shapefile for analysis
+italy_province_shp <- read_sf("data/italy_nuts3.shp") %>%
+  filter(!grepl("ITG", NUTS)) %>%                             #exclude islands regions 
+  select(1:5)
+
+# load Italy regional shapefile for visualisation
+italy_region_shp <- read_sf("data/gadm41_ITA_1.shp")
+
+```
+
+```{r}
+# load the covid-19 cases and population data
+covid_cases <- read.csv("data/COVID19_European data_new.csv") %>%
+  subset(CODE == "IT" & CODE_NUTS3 != "-") %>%
+  select(1:7, 32, 75) %>%
+  rename(CASES = COVID19_CCONF, NTL = NTL_avg)
+```
+
+```{r}
+# load the unemployment rate
+unemployment_rate <- read.csv("data/Indicators_NUTS3_Level_Gender_ed.2021.csv") %>%
+  subset(DOMAIN == "Work and life balance" &                     #sort only Work and life balance for Domain
+           INDICATOR == "Employment rate (20-64 years old)" &    #sort only Employment rate (20-64 years old) for Indicator
+           GENDER == "Total") %>%                                #sort only Total for Gender
+  mutate(UNEMPLOYMENT = 100 - as.numeric(V_2020)) %>%
+    select(5, 26) 
+```
+
+```{r}
+# Joining the data frames and omit NA values
+covid_cases <- left_join(covid_cases, unemployment_rate, by = c("NUTS3" = "REGION")) %>%
+  na.omit(covid_cases)
+```
+
+##1.3 Calculation for expected numbers
+```{r}
+# calculate the expected number of cases
+covid_cases$ExpectedNum <- round(expected(covid_cases$POPULATION, covid_cases$CASES, n.strata = 1), 0)
+```
+
+#1.4 Converting the spatial adjacency matrix to nodes & edges
+```{r}
+# merge the attribute table to the shapefile
+spatial.data <- left_join(italy_province_shp, covid_cases, by = c("NUTS" = "CODE_NUTS3")) %>%
+  na.omit(covid_cases)
+```
+
+```{r}
+# reordering the columns
+spatial.data <- spatial.data[, c(1:4,12:16,6)]
+```
+
+```{r}
+non.spatial.data <- spatial.data %>%
+  st_drop_geometry()
+```
+
+```{r}
+# coerced spatial data into a spatial object
+sp.object <- st_as_sf(spatial.data)
+sp.object <- as(spatial.data, "Spatial")
+```
+
+```{r}
+# coerce spatial object into a matrix object
+adjacencyMatrix <- shape2mat(sp.object)
+```
+
+```{r}
+# extract the components for the ICAR model
+extractComponents <- prep_icar_data(adjacencyMatrix)
+```
+
+```{r}
+# export as values
+n <- as.numeric(extractComponents$group_size)
+nod1 <- extractComponents$node1
+nod2 <- extractComponents$node2
+n_edges <- as.numeric(extractComponents$n_edges)
+```
+
+#1.5 Creating the dataset to be compiled in Stan
+```{r}
+y <- non.spatial.data$CASES
+x <- non.spatial.data[,c(6,7)]
+e <- non.spatial.data$ExpectedNum
+```
+
+```{r}
+# put all components into a list object
+stan_spatial_dataset <- list(N=n, N_edges=n_edges, node1=nod1, node2=nod2, Y=y, X=x, K=length(x), Offset=e)
+```
+
+#2 Creating the script for the Spatial ICAR model
+''' Data block is then saved a  stan file named icar_poisson_model.stan '''
+
+#3 Compiling Stan code for the Spatial ICAR risk modelling
+##3.1 Printing of the global results
+```{r}
+ptm <- proc.time() # starts timer
+
+icar_poisson_fit = stan("icar_poisson_model.stan", 
+                        data=stan_spatial_dataset, 
+                        iter=20000, 
+                        chains=8, 
+                        verbose = FALSE, 
+                        control = list(max_treedepth = 12))
+
+proc.time() - ptm  # stops and calculates how the model took to process with 60000 iterations on 6 cores
+```
+
+```{r}
+# remove that annoying scientific notation
+options(scipen = 999)
+summary(icar_poisson_fit, pars=c("alpha", "beta", "sigma"), probs=c(0.025, 0.975))$summary
+```
+
+```{r}
+# view the spatial effects i.e., phi for each area using this code:
+head(summary(icar_poisson_fit, pars=c("phi"), probs=c(0.025, 0.975))$summary)
+```
+```{r}
+print(icar_poisson_fit, pars=c("alpha", "beta", "sigma"), probs=c(0.025, 0.975))
+```
+##3.2 Rapid diagnostics of the rHATs
+```{r}
+# diagnostic check on the rHats - put everything into a data frame
+diagnostic_checks <- as.data.frame(summary(icar_poisson_fit, pars=c("alpha", "beta", "sigma", "phi", "lp__"), 
+                                           probs=c(0.025, 0.5, 0.975))$summary)
+
+# create binary variable
+diagnostic_checks$valid <- ifelse(diagnostic_checks$Rhat < 1.1, 1, 0)
+
+# tabulate it
+table(diagnostic_checks$valid)
+```
+##3.3 Extraction of the area-specific relative risks
+```{r}
+# show first 6 rows only instead of the full 307
+head(summary(icar_poisson_fit, pars=c("rr_mu"), probs=c(0.025, 0.975))$summary)
+```
+```{r}
+# extraction key posterior results for the generated quantities 
+relativeRisk.results <- as.data.frame(summary(icar_poisson_fit, pars=c("rr_mu"), probs=c(0.025, 0.975))$summary)
+
+# now cleaning up this table up
+# first, insert clean row numbers to new data frame
+row.names(relativeRisk.results) <- 1:nrow(relativeRisk.results)
+
+# second, rearrange the columns into order
+relativeRisk.results <- relativeRisk.results[, c(1,4,5,7)]
+
+# third, rename the columns appropriately
+colnames(relativeRisk.results)[1] <- "rr"
+colnames(relativeRisk.results)[2] <- "rrlower"
+colnames(relativeRisk.results)[3] <- "rrupper"
+colnames(relativeRisk.results)[4] <- "rHAT"
+
+# view clean table 
+head(relativeRisk.results)
+```
+
+```{r}
+# now, we proceed to generate our risk maps
+# align the results to the areas in shapefile
+spatial.data$rr <- relativeRisk.results[, "rr"]
+spatial.data$rrlower <- relativeRisk.results[, "rrlower"]
+spatial.data$rrupper <- relativeRisk.results[, "rrupper"]
+```
+
+```{r}
+# create categories to define if an area has significant increase or decrease in risk, or nothing all 
+spatial.data$Significance <- NA
+spatial.data$Significance[spatial.data$rrlower<1 & spatial.data$rrupper>1] <- 0    # NOT SIGNIFICANT
+spatial.data$Significance[spatial.data$rrlower==1 | spatial.data$rrupper==1] <- 0  # NOT SIGNIFICANT
+spatial.data$Significance[spatial.data$rrlower>1 & spatial.data$rrupper>1] <- 1    # SIGNIFICANT INCREASE
+spatial.data$Significance[spatial.data$rrlower<1 & spatial.data$rrupper<1] <- -1   # SIGNIFICANT DECREASE
+```
+
+##3.4 Mapping of RR and significance
+```{r}
+# For map design for the relative risk -- you want to understand or get a handle on what the distribution for risks look like
+# this would inform you of how to create the labelling for the legends when make a map in tmap
+summary(spatial.data$rr)
+hist(spatial.data$rr)
+
+# creating the labels
+RiskCategorylist <- c(">0.0 to 0.25", "0.26 to 0.50", "0.51 to 0.75", "0.76 to 0.99", "1.00 & <1.01",
+    "1.01 to 1.10", "1.11 to 1.25", "1.26 to 1.50", "1.51 to 1.75", "1.76 to 2.00", "2.01 to 3.00")
+
+# next, we are creating the discrete colour changes for my legends and want to use a divergent colour scheme
+# scheme ranges from extreme dark blues to light blues to white to light reds to extreme dark reds
+# you can pick your own colour choices by checking out this link [https://colorbrewer2.org]
+
+RRPalette <- c("#65bafe","#98cffe","#cbe6fe","#dfeffe","white","#fed5d5","#fcbba1","#fc9272","#fb6a4a","#de2d26","#a50f15")
+
+# categorising the risk values to match the labelling in RiskCategorylist object
+spatial.data$RelativeRiskCat <- NA
+spatial.data$RelativeRiskCat[spatial.data$rr>= 0 & spatial.data$rr <= 0.25] <- -4
+spatial.data$RelativeRiskCat[spatial.data$rr> 0.25 & spatial.data$rr <= 0.50] <- -3
+spatial.data$RelativeRiskCat[spatial.data$rr> 0.50 & spatial.data$rr <= 0.75] <- -2
+spatial.data$RelativeRiskCat[spatial.data$rr> 0.75 & spatial.data$rr < 1] <- -1
+spatial.data$RelativeRiskCat[spatial.data$rr>= 1.00 & spatial.data$rr < 1.01] <- 0
+spatial.data$RelativeRiskCat[spatial.data$rr>= 1.01 & spatial.data$rr <= 1.10] <- 1
+spatial.data$RelativeRiskCat[spatial.data$rr> 1.10 & spatial.data$rr <= 1.25] <- 2
+spatial.data$RelativeRiskCat[spatial.data$rr> 1.25 & spatial.data$rr <= 1.50] <- 3
+spatial.data$RelativeRiskCat[spatial.data$rr> 1.50 & spatial.data$rr <= 1.75] <- 4
+spatial.data$RelativeRiskCat[spatial.data$rr> 1.75 & spatial.data$rr <= 2.00] <- 5
+spatial.data$RelativeRiskCat[spatial.data$rr> 2.00 & spatial.data$rr <= 10] <- 6
+
+# check to see if legend scheme is balanced - if a number is missing that categorisation is wrong!
+table(spatial.data$RelativeRiskCat)
+```
+```{r}
+# map of relative risk
+rr_map <- tm_shape(spatial.data) + 
+    tm_fill("RelativeRiskCat", style = "cat", title = "Relative Risk", palette = RRPalette, labels = RiskCategorylist) +
+    tm_shape(italy_region_shp) + tm_polygons(alpha = 0.05) + tm_text("NAME_1", size = 0.5, alpha = 0.75) +
+    tm_layout(frame = FALSE, legend.outside = TRUE, legend.title.size = 0.8, legend.text.size = 0.7) +
+    tm_compass(position = c("right", "top")) + tm_scale_bar(position = c("left", "bottom"))
+
+# map of significance regions
+sg_map <- tm_shape(spatial.data) + 
+    tm_fill("Significance", style = "cat", title = "Significance Categories", 
+        palette = c("#33a6fe", "white", "#fe0000"), labels = c("Significantly low", "Not Significant", "Significantly high")) +
+    tm_shape(italy_region_shp) + tm_polygons(alpha = 0.10) + tm_text("NAME_1", size = 0.5, alpha = 0.75) +
+    tm_layout(frame = FALSE, legend.outside = TRUE, legend.title.size = 0.8, legend.text.size = 0.7) +
+    tm_compass(position = c("right", "top")) + tm_scale_bar(position = c("left", "bottom"))
+
+# create side-by-side plot
+tmap_arrange(rr_map, sg_map, ncol = 2, nrow = 1)
+```
+
+##3.5 Extracting and mapping of the exceedance probabilities
+```{r}
+# extract the exceedence probabilities from the icar_possion_fit object
+# compute the probability that an area has a relative risk ratio > 1.0
+threshold <- function(x){mean(x > 1.00)}
+excProbrr <- icar_poisson_fit %>% spread_draws(rr_mu[i]) %>% 
+    group_by(i) %>% summarise(rr_mu=threshold(rr_mu)) %>%
+    pull(rr_mu)
+
+# insert the exceedance values into the spatial data frame
+spatial.data$excProb <- excProbrr
+```
+
+
+```{r}
+# create the labels for the probabilities
+ProbCategorylist <- c("<0.01", "0.01-0.09", "0.10-0.19", "0.20-0.29", "0.30-0.39", "0.40-0.49","0.50-0.59", "0.60-0.69", "0.70-0.79", "0.80-0.89", "0.90-0.99", "1.00")
+
+# categorising the probabilities in bands of 10s
+spatial.data$ProbCat <- NA
+spatial.data$ProbCat[spatial.data$excProb>=0 & spatial.data$excProb< 0.01] <- 1
+spatial.data$ProbCat[spatial.data$excProb>=0.01 & spatial.data$excProb< 0.10] <- 2
+spatial.data$ProbCat[spatial.data$excProb>=0.10 & spatial.data$excProb< 0.20] <- 3
+spatial.data$ProbCat[spatial.data$excProb>=0.20 & spatial.data$excProb< 0.30] <- 4
+spatial.data$ProbCat[spatial.data$excProb>=0.30 & spatial.data$excProb< 0.40] <- 5
+spatial.data$ProbCat[spatial.data$excProb>=0.40 & spatial.data$excProb< 0.50] <- 6
+spatial.data$ProbCat[spatial.data$excProb>=0.50 & spatial.data$excProb< 0.60] <- 7
+spatial.data$ProbCat[spatial.data$excProb>=0.60 & spatial.data$excProb< 0.70] <- 8
+spatial.data$ProbCat[spatial.data$excProb>=0.70 & spatial.data$excProb< 0.80] <- 9
+spatial.data$ProbCat[spatial.data$excProb>=0.80 & spatial.data$excProb< 0.90] <- 10
+spatial.data$ProbCat[spatial.data$excProb>=0.90 & spatial.data$excProb< 1.00] <- 11
+spatial.data$ProbCat[spatial.data$excProb == 1.00] <- 12
+
+# check to see if legend scheme is balanced
+table(spatial.data$ProbCat)
+```
+
+```{r}
+# map of exceedance probabilities
+tm_shape(spatial.data) + 
+    tm_fill("ProbCat", style = "cat", title = "Probability", palette = "GnBu", labels = ProbCategorylist) +
+    tm_shape(italy_region_shp) + tm_polygons(alpha = 0.05, border.col = "black") + tm_text("NAME_1", size = 0.5, alpha = 0.75) +
+    tm_layout(frame = FALSE, legend.outside = TRUE, legend.title.size = 0.8, legend.text.size = 0.7) +
+    tm_compass(position = c("right", "top")) + tm_scale_bar(position = c("left", "bottom"))
+```
+
+```{r}
+
+```
+
+
+
+
+
+
+
